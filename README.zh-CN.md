@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-一个用于回退 [`sanwv/deploy-action`](https://github.com/sanwv/deploy-action) 部署版本的 GitHub Composite Action。它通过 SSH 将远端 `current` 符号链接切换到已有 release，不构建、不上传，也不删除 release。
+一个用于回退 [`zy-pub/deploy-action`](https://github.com/zy-pub/deploy-action) 部署版本的 GitHub Composite Action。它通过 SSH 将远端 `current` 符号链接切换到已有 release，不构建、不上传，也不删除 release。
 
 ## 工作原理
 
@@ -17,15 +17,15 @@
 └── shared/
 ```
 
-Action 获取与 `sanwv/deploy-action` 相同的远端锁（`<target>/.deploy.lock`），检查当前版本和回退目标，然后通过临时符号链接原子替换 `current`。切换后的钩子失败时，会在释放锁之前恢复原链接。回退不会删除任何 release。
+Action 获取与 `zy-pub/deploy-action` 相同的远端锁（`<target>/.deploy.lock`），检查当前版本和回退目标，然后通过临时符号链接原子替换 `current`。切换后的钩子失败时，会在释放锁之前恢复原链接。回退不会删除任何 release。
 
-`steps` 模式按 release 目录名的字典序排列版本。这与 `sanwv/deploy-action` 生成的 UTC 时间戳前缀（`YYYYMMDDTHHMMSSZ-<run-id>-<attempt>`）一致，不依赖目录修改时间。需要精确指定版本时使用 `release_id`。
+`steps` 模式按 release 目录名的字典序排列版本。这与 `zy-pub/deploy-action` 生成的 UTC 时间戳前缀（`YYYYMMDDTHHMMSSZ-<run-id>-<attempt>`）一致，不依赖目录修改时间。需要精确指定版本时使用 `release_id`。
 
-## 配合 `sanwv/deploy-action` 使用
+## 配合 `zy-pub/deploy-action` 使用
 
-[`sanwv/deploy-action`](https://github.com/sanwv/deploy-action) 创建本 Action 可回退到的 release 目录。两个 Action 应配置相同的 SSH 主机、用户和 `target`。部署 Action 的 `releases_to_keep` 决定服务器保留多少历史版本；已被部署流程清理的版本无法通过回退恢复。
+[`zy-pub/deploy-action`](https://github.com/zy-pub/deploy-action) 创建本 Action 可回退到的 release 目录。两个 Action 应配置相同的 SSH 主机、用户和 `target`。部署 Action 的 `releases_to_keep` 决定服务器保留多少历史版本；已被部署流程清理的版本无法通过回退恢复。
 
-两个 Action 都会获取远端 `<target>/.deploy.lock`，以串行处理回退、版本激活和旧版本清理。部署与回退工作流还应使用相同的 GitHub Actions concurrency group，并设置 `cancel-in-progress: false`。部署参数、shared 文件、构建示例和保留策略见[部署 Action README](https://github.com/sanwv/deploy-action#readme)。
+两个 Action 都会获取远端 `<target>/.deploy.lock`，以串行处理回退、版本激活和旧版本清理。部署与回退工作流还应使用相同的 GitHub Actions concurrency group，并设置 `cancel-in-progress: false`。部署参数、shared 文件、构建示例和保留策略见[部署 Action README](https://github.com/zy-pub/deploy-action#readme)。
 
 ## 参数与输出
 
@@ -76,7 +76,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: sanwv/rollback-action@v2
+      - uses: zy-pub/rollback-action@v2
         id: rollback
         with:
           ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
@@ -109,7 +109,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: sanwv/rollback-action@v2
+      - uses: zy-pub/rollback-action@v2
         with:
           ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
           ssh_host: ${{ vars.SSH_HOST }}
@@ -120,7 +120,7 @@ jobs:
 ### 回退两个版本并检查健康状态
 
 ```yaml
-- uses: sanwv/rollback-action@v2
+- uses: zy-pub/rollback-action@v2
   with:
     ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
     ssh_host: ${{ vars.SSH_HOST }}
